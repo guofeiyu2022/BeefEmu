@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/n64/cartridge (cartridge.cpp, joybus.cpp, RomDevice) and the relevant parts of
 // mia/medium/nintendo-64.cpp (byte-order normalisation, IPL2 checksum based CIC detection, region).
 // Saves: EEPROM (joybus), SRAM and Flash; RTC / ISViewer / Controller Pak are not implemented.

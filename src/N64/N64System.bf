@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // The Nintendo 64 machine (ares/n64/system/system.cpp + memory/bus.hpp): owns the scheduler, the CPU and every RCP
 // component, implements IBus for the CPU, power / HLE boot and the frame loop.
 using System;

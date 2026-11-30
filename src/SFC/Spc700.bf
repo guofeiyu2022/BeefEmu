@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/component/processor/spc700 (Sony SPC700 core, used by the S-SMP).
 using System;
 

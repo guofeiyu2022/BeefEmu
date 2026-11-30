@@ -1,6 +1,6 @@
 // Framebuffer access, depth test, blender, coverage and write-back.
 // Derived from ParaLLEl-RDP (MIT license, Copyright (c) 2020 Themaister): shaders/memory_interfacing.h, depth_test.h,
-// blender.h, coverage.h, z_encode.h. See LICENSE-parallel-rdp.txt.
+// blender.h, coverage.h, z_encode.h. See ../../LICENSE-parallel-rdp.txt.
 using System;
 
 namespace BeefEmu.N64;

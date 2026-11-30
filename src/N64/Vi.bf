@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/n64/vi (vi.cpp, io.cpp): Video Interface timing, interrupts and registers. The picture is produced by
 // the software path of VI::refresh() (no Vulkan): 15/24 bpp scan-out of the RDRAM framebuffer (phase 3 improves this).
 using System;

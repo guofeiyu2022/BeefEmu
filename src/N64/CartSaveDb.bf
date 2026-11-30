@@ -1,4 +1,6 @@
-// Save type by cartridge game ID. Table generated from ares mia/medium/nintendo-64.cpp (ISC license, see LICENSE-ares.txt).
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
+// Save type by cartridge game ID. Table generated from ares mia/medium/nintendo-64.cpp.
 using System;
 namespace BeefEmu.N64;
 

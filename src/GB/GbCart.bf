@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/gb/cartridge/* and the cartridge analysis of mia/medium/game-boy.cpp
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 using System;
 using System.IO;
 using System.Collections;

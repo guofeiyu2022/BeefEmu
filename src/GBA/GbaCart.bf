@@ -1,6 +1,6 @@
 // Ported from ares (ISC license), ares/gba/cartridge/*, ares/component/rtc/s3511a/* and the ROM analysis in
 // mia/medium/game-boy-advance.cpp
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 using System;
 using System.IO;
 using System.Collections;

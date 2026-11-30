@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Literal port of ares/n64/cic (cic.cpp, commands.cpp, io.cpp): the CIC-NUS security chip as seen by the PIF HLE.
 using System;
 

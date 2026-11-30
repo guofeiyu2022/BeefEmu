@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/n64/pi (pi.cpp, io.cpp, dma.cpp, bus.hpp, device.hpp): Peripheral Interface.
 using System;
 using System.Collections;

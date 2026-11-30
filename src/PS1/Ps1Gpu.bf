@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/ps1/gpu (gpu.cpp, io.cpp, gp0.cpp, gp1.cpp, scanout.cpp): GPU command FIFO, GP0/GP1 registers,
 // display timing and scanout. Rendering lives in Ps1GpuRender.bf.
 using System;

@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/sfc/cpu (Ricoh 5A22: 65C816 + DMA/HDMA, timers, interrupts, ALU, joypad auto-poll).
 using System;
 

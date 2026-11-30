@@ -1,4 +1,4 @@
-// Lookup tables from ParaLLEl-RDP (luts.hpp, MIT, Copyright (c) 2020 Themaister); see LICENSE-parallel-rdp.txt.
+// Lookup tables from ParaLLEl-RDP (luts.hpp, MIT, Copyright (c) 2020 Themaister); see ../../LICENSE-parallel-rdp.txt.
 // Generated: blender divider LUT (blend_sum << 11 | blended) -> 8-bit color.
 namespace BeefEmu.N64;
 

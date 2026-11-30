@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/ps1/gpu/renderer.cpp: the PS1 GPU software rasterizer. ares runs it on a render thread; here every
 // primitive is rendered synchronously when it is queued (the cycle counters it updates are identical).
 using System;

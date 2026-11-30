@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/n64/si (si.cpp, io.cpp, dma.cpp): Serial Interface (PIF RAM DMA).
 using System;
 

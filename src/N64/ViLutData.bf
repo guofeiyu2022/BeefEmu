@@ -1,4 +1,4 @@
-// Gamma table of ParaLLEl-RDP's video interface (luts.hpp gamma_table, MIT, Copyright (c) 2020 Themaister); see LICENSE-parallel-rdp.txt.
+// Gamma table of ParaLLEl-RDP's video interface (luts.hpp gamma_table, MIT, Copyright (c) 2020 Themaister); see ../../LICENSE-parallel-rdp.txt.
 // [0, 256): plain gamma, [256, 256 + 256 * 64): gamma with dither (index = 256 + (colour << 6) + noise).
 namespace BeefEmu.N64;
 

@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/component/processor/mos6502/*
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // Cycle-accurate MOS 6502 core. Every bus access goes through Read()/Write(); the host (CPU class)
 // advances the rest of the system from inside those calls. A line prefixed with LastCycle() in the

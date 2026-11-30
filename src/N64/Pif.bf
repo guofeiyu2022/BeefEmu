@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Literal port of ares/n64/pif (pif.cpp, hle.cpp, io.cpp): PIF-NUS HLE (CIC handshake + joybus).
 using System;
 

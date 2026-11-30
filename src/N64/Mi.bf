@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/n64/mi (mi.cpp, io.cpp, bus.hpp): MIPS Interface, interrupt controller and the
 // RDRAM read/write dispatch (repeat mode, ebus test mode, RDRAM register space).
 using System;

@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/ps1/memory: memory interface, Readable/Writable memory, MemoryControl (0x1f801000..) and the system Bus.
 using System;
 

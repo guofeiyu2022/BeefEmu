@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/fc/ppu/{ppu,memory,render,scroll,sprite,model}.cpp
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // ares writes PPU::renderScanline() as a coroutine that calls step() once per dot clock. Here it is
 // a per-dot state machine: Tick() == "one step() call plus whatever code ran just before it".

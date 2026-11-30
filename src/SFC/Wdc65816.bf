@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/component/processor/wdc65816 (WDC 65C816 core, used by the Ricoh 5A22).
 // ares generates four instruction tables (M/X flag combinations) with macros; here the width is a runtime
 // argument (`wide`) and the algorithms are selected with AluOp.

@@ -1,6 +1,8 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/n64/rdp (rdp.cpp, io.cpp) with the command intake of ares' vulkan.cpp: DPC/DPS registers, command FIFO,
 // Sync_Full interrupt. Drawing is done by RdpRenderer (Rdp*.bf), a CPU port of ParaLLEl-RDP
-// (MIT license, Copyright (c) 2020 Themaister; see LICENSE-parallel-rdp.txt).
+// (MIT license, Copyright (c) 2020 Themaister; see ../../LICENSE-parallel-rdp.txt).
 using System;
 
 namespace BeefEmu.N64;

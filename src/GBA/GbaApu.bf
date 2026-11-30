@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/gba/apu/*.cpp
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // Output is produced at 262144 Hz stereo and written into a preallocated ring buffer (the APU runs inside a
 // fiber, so it must not allocate), then resampled to the host rate with a 20 Hz high-pass like ares' stream.

@@ -1,6 +1,8 @@
 # BeefEmu
 
-BeefEmu is a multi-console emulator frontend and collection of emulator cores written in [Beef](https://www.beeflang.org/). Most core code is ported from ares. The frontend uses SDL3 for windowing, audio, and graphics; N64 also includes a ParaLLEl-RDP-derived CPU renderer and an optional Vulkan-accelerated path.
+BeefEmu is a multi-console emulator frontend and collection of emulator cores written in [Beef](https://www.beeflang.org/). Its emulator cores include translations and adaptations of portions of ares. The frontend uses SDL3 for windowing, audio, and graphics; N64 also includes a ParaLLEl-RDP-derived CPU renderer and an optional Vulkan-accelerated path.
+
+Portions derived from ares are copyright (c) 2004-2025 ares team, Near et al., and are licensed under the ISC license. See [`LICENSE-ares.txt`](LICENSE-ares.txt). BeefEmu is not an official ares release and is not affiliated with or endorsed by the ares authors.
 
 The project is intended for learning, porting, and accuracy research. Individual console cores are at different stages of completion, and not every game is guaranteed to run correctly.
 
@@ -352,16 +354,24 @@ BeefEmu/
 ├── tools/                 # Test, screenshot, and shader tools
 ├── testfiles/             # Test ROMs and the open-source GBA BIOS
 ├── dist/                  # Build output and runtime resources
+├── LICENSE                 # Original BeefEmu contributions (MIT)
+├── THIRD_PARTY_NOTICES.md   # Third-party sources, assets, and license scope
 ├── LICENSE-ares.txt
 ├── LICENSE-parallel-rdp.txt
-└── LICENSE-gba-bios.txt
+├── LICENSE-gba-bios.txt
+├── LICENSE-xbr.txt
+└── LICENSE-sdl.txt
 ```
 
 ## Licenses and Credits
 
-- Several console cores are ported from ares; see `LICENSE-ares.txt`.
-- N64 RDP code and ParaLLEl-RDP shader logic are covered by `LICENSE-parallel-rdp.txt`.
-- The replacement GBA BIOS used for testing is covered by `LICENSE-gba-bios.txt`.
-- SDL3 and SDL_ttf bindings are provided by the sibling `libsdl-beef` project. The native libraries use their respective zlib licenses.
+Original BeefEmu contributions are licensed under the MIT license in [`LICENSE`](LICENSE). Third-party portions and assets remain under their original licenses:
 
-Preserve the applicable copyright and license notices when redistributing.
+- Console-core translations and adaptations derived from ares: ISC license, copyright (c) 2004-2025 ares team, Near et al. See [`LICENSE-ares.txt`](LICENSE-ares.txt).
+- N64 RDP code and ParaLLEl-RDP shader logic: MIT license, copyright (c) 2020 Themaister. See [`LICENSE-parallel-rdp.txt`](LICENSE-parallel-rdp.txt).
+- xBR-lv2 scaling logic: MIT license, copyright (C) 2011-2016 Hyllian. See [`LICENSE-xbr.txt`](LICENSE-xbr.txt).
+- Replacement GBA BIOS used for testing: MIT license, copyright 2020-2021 DenSinH and fleroviux. See [`LICENSE-gba-bios.txt`](LICENSE-gba-bios.txt).
+- GBA test ROMs: MIT license, copyright (c) 2019 Julian Smolka. See `testfiles/gba-testroms/LICENSE`.
+- SDL3 and SDL_ttf native libraries: zlib license, copyright Sam Lantinga. See [`LICENSE-sdl.txt`](LICENSE-sdl.txt). The Beef bindings are provided by the sibling `libsdl-beef` project.
+
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) describes the scope of each third-party component. Commercial ROMs, disc images, proprietary BIOS files, and third-party test data are not relicensed by BeefEmu. Preserve all applicable copyright and license notices when redistributing source, binaries, shaders, or test assets.

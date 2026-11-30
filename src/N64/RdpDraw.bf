@@ -1,6 +1,6 @@
 // Primitive state deduction, span setup and the rasterization loop.
 // Derived from ParaLLEl-RDP (MIT license, Copyright (c) 2020 Themaister): rdp_renderer.cpp (draw_shaded_primitive,
-// build_derived_attributes, deduce_*), shaders/span_setup.comp. See LICENSE-parallel-rdp.txt.
+// build_derived_attributes, deduce_*), shaders/span_setup.comp. See ../../LICENSE-parallel-rdp.txt.
 using System;
 
 namespace BeefEmu.N64;

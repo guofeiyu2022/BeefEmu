@@ -1,6 +1,6 @@
 // TMEM uploads: Load_Tile / Load_Block / Load_TLUT. Derived from ParaLLEl-RDP (MIT license,
 // Copyright (c) 2020 Themaister): rdp_renderer.cpp (load_tile, load_tile_iteration) and shaders/tmem_update.comp.
-// See LICENSE-parallel-rdp.txt.
+// See ../../LICENSE-parallel-rdp.txt.
 //
 // The GPU version runs one invocation per 16-bit TMEM word and "gathers" which RDRAM word ends up there (this exactly
 // models the odd striding / mirroring of mismatching tile and image sizes). Here the same gather runs for all 2048

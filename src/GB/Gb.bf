@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/gb/{gb.hpp,system/*,bus/*}
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 using System;
 
 namespace BeefEmu.GB;

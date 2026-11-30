@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/ps1/cpu (LSI CoreWare CW33300, MIPS R3000A) including the GTE (COP2), instruction cache,
 // write queue and the bus transaction timing model. Interpreter only.
 using System;

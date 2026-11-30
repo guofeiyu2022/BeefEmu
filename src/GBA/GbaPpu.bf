@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/gba/ppu/{ppu,background,object,window,dac,io,memory,color}.cpp
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // Only ares' default renderer is ported (pixelAccuracy = false): each scanline is rendered in one batch at
 // `renderingCycle`, while sprite evaluation (Objects.Step) still runs once per cycle. The cycle-accurate

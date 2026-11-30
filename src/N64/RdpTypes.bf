@@ -1,6 +1,6 @@
 // Data structures and constants of the RDP renderer.
 // Derived from ParaLLEl-RDP (MIT license, Copyright (c) 2020 Themaister): rdp_data_structures.hpp, rdp_common.hpp and
-// shaders/data_structures.h. See LICENSE-parallel-rdp.txt.
+// shaders/data_structures.h. See ../../LICENSE-parallel-rdp.txt.
 using System;
 
 namespace BeefEmu.N64;

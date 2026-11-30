@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Ports of ares/n64/rdram (rdram.cpp/hpp, io.cpp, hidden.hpp) and ares/n64/ri (ri.cpp, io.cpp).
 // RDRAM memory is stored as logical big-endian 32-bit words (ares: Memory::Writable, lsb layout, which
 // keeps host-order words and addresses bytes with ^3 / halves with ^2 -- the same logical view).

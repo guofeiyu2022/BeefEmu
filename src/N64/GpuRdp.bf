@@ -1,5 +1,5 @@
 // GPU backend of the RDP: batches primitives and TMEM uploads the way ParaLLEl-RDP's renderer does (rdp_renderer.cpp, MIT,
-// Copyright (c) 2020 Themaister, see LICENSE-parallel-rdp.txt) and runs the precompiled ParaLLEl compute shaders (ubershader mode:
+// Copyright (c) 2020 Themaister, see ../../LICENSE-parallel-rdp.txt) and runs the precompiled ParaLLEl compute shaders (ubershader mode:
 // tmem_update, span_setup, tile_binning_combined, ubershader) through the minimal Vulkan wrapper in src/Vk.
 //
 // Differences from ParaLLEl: single threaded, synchronous (every flush waits on a fence), RDRAM coherency by plain copies

@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares nall/priority-queue.hpp (binary min-heap of timed events) as used by ares/n64 (struct Queue).
 // `clock` units are CPU clocks (ares Thread::clock of the CPU, i.e. half-cycles at 187.5 MHz).
 namespace BeefEmu.N64;

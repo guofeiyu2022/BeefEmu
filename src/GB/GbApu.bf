@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/gb/apu/*
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // The APU runs at 2 MiHz (one Tick() per APU clock = every second CPU T-cycle at normal speed). ares feeds each
 // of those samples to its audio stream (resampler + 20 Hz high-pass); here they are box-averaged down to the

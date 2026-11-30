@@ -1,5 +1,5 @@
 // The video interface's picture filters on the CPU (ParaLLEl-RDP's video_interface.cpp + shaders vi_fetch / vi_divot / vi_scale / extract_vram, MIT,
-// Copyright (c) 2020 Themaister, see LICENSE-parallel-rdp.txt): anti-aliasing fetch filter (blends partially covered edge pixels with their
+// Copyright (c) 2020 Themaister, see ../../LICENSE-parallel-rdp.txt): anti-aliasing fetch filter (blends partially covered edge pixels with their
 // neighbours), divot filter (median of three, removes single bad pixels), bilinear scaling with 5-bit weights and gamma / gamma dither.
 //
 // The stages work on a "sample image": with the GPU renderer's internal upscaling it is the F x F planes of the multisampled framebuffer, otherwise the

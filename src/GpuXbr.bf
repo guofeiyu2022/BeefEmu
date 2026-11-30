@@ -6,9 +6,10 @@ using BeefEmu.Vk;
 
 namespace BeefEmu;
 
-// xBR (Hyllian's xBR-lv2, MIT) on the GPU: the picture of any core is uploaded, enlarged k times by the compute shader tools/xbr.comp
-// (dist/shaders/xbr.spv) on a Vulkan device of its own and read back. It is meant for small pictures, so the round trip is cheap; when Vulkan or the
-// shader is not available `Ready` stays false and the frontend uses the CPU Scale2x filter instead.
+// xBR on the GPU: the picture of any core is uploaded, enlarged k times by the compute shader tools/xbr.comp
+// (dist/shaders/xbr.spv) on a Vulkan device of its own and read back. The xBR-lv2 algorithm is derived from Hyllian's
+// shader (MIT license, Copyright (C) 2011-2016 Hyllian; see LICENSE-xbr.txt). It is meant for small pictures, so the
+// round trip is cheap; when Vulkan or the shader is not available `Ready` stays false and the frontend uses CPU Scale2x.
 class GpuXbr
 {
 	const int MaxInPixels = 640 * 480;

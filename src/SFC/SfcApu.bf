@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/sfc/smp and ares/sfc/dsp (Sony CXP1100Q-1 S-SMP, CXD1222Q-1 S-DSP).
 using System;
 

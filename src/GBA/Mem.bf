@@ -1,4 +1,5 @@
 // Ported from ares (ISC license), ares/ares/memory/memory.hpp
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 using System;
 
 namespace BeefEmu.GBA;

@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/sfc/cartridge (+ the parts of mia/medium/super-famicom.cpp that analyse a ROM image and
 // ares/System/Super Famicom/boards.bml for the plain boards): LoROM / HiROM / ExLoROM / ExHiROM, optional battery RAM.
 // Coprocessor boards (DSP-n, Super FX, SA-1, S-DD1, SPC7110, Cx4, ...) are not implemented yet.

@@ -1,6 +1,6 @@
 // Per-pixel shading: coverage, interpolation, texture fetch, dither, color combiner.
 // Derived from ParaLLEl-RDP (MIT license, Copyright (c) 2020 Themaister): shaders/shading.h, combiner.h, coverage.h,
-// dither.h, noise.h. See LICENSE-parallel-rdp.txt.
+// dither.h, noise.h. See ../../LICENSE-parallel-rdp.txt.
 using System;
 
 namespace BeefEmu.N64;

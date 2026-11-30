@@ -1,5 +1,5 @@
 // Texture sampling, perspective divide, interpolation, LOD. Derived from ParaLLEl-RDP (MIT license,
-// Copyright (c) 2020 Themaister): shaders/texture.h, perspective.h, interpolation.h. See LICENSE-parallel-rdp.txt.
+// Copyright (c) 2020 Themaister): shaders/texture.h, perspective.h, interpolation.h. See ../../LICENSE-parallel-rdp.txt.
 using System;
 
 namespace BeefEmu.N64;

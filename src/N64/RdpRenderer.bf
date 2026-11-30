@@ -1,6 +1,6 @@
 // CPU port of the ParaLLEl-RDP renderer: command decoding, state tracking, triangle/span setup and the per-primitive
 // rasterization loop. Derived from ParaLLEl-RDP (MIT license, Copyright (c) 2020 Themaister): rdp_device.cpp,
-// rdp_renderer.cpp, shaders/span_setup.comp and the ubershader path. See LICENSE-parallel-rdp.txt.
+// rdp_renderer.cpp, shaders/span_setup.comp and the ubershader path. See ../../LICENSE-parallel-rdp.txt.
 //
 // The GPU renderer batches primitives and evaluates them per pixel (ubershader); here primitives are rasterized in
 // submission order, scanline by scanline, with the same per-pixel arithmetic (1x resolution, no upscaling).

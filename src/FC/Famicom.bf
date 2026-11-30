@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/fc/{fc,system/system,cpu/*}
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // ares runs CPU, APU, cartridge and PPU as libco coroutines kept in step by a clock-based Thread
 // scheduler. Beef has no coroutines, so the CPU is the master and the other components are plain

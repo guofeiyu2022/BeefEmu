@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/gb/ppu/*
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // ares' PPU::main() is a coroutine made of step(n) calls. Here it is a resumable state machine: Tick() runs
 // one "step body" (what step(1) does) and, when a segment of step()s has been used up, first runs the code

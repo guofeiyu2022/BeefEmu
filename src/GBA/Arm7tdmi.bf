@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/component/processor/arm7tdmi/*
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // ARMv4 (ARM7TDMI). ares fills a 4096-entry ARM table and a 65536-entry Thumb table with
 // std::function objects from bit patterns. Here the same loops fill byte tables of instruction

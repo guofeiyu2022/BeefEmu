@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/sfc/ppu (accurate S-PPU1/S-PPU2 renderer, dot-by-dot) and ares/sfc/ppu/counter (PPUcounter).
 using System;
 

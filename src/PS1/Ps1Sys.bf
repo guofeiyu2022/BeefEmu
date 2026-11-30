@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/ps1/system, ares/ps1/interrupt, ares/ps1/timer and ares/ps1/dma.
 using System;
 using System.Collections;

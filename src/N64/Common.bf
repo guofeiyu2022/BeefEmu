@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Shared definitions for the N64 port (ares/n64/n64.hpp, memory/bus.hpp). See N64_PORT.md for the split of work.
 namespace BeefEmu.N64;
 

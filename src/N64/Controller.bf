@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Minimal port of ares/n64/controller/gamepad/gamepad.cpp (Gamepad::comm / Gamepad::read): a standard controller
 // without pak. Controller pak / rumble / transfer pak are not ported (reads of the pak area behave as "no pak").
 using System;

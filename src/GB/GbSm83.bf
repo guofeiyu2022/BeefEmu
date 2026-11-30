@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/component/processor/sm83/*
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // The SM83 core. ares keeps it as a base class (SM83) of the GB CPU thread; here it is the first half of the
 // partial class GbCpu. Differences from ares: the opcode tables are decoded by bit fields instead of one

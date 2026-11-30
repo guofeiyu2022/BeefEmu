@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/fc/apu/*.cpp
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // One Tick() == one APU::main() (== one CPU cycle). Registers that are n3/n4/n5/n11/n15/n16 in ares
 // wrap at their own width, so every ++/-- below masks explicitly.

@@ -1,6 +1,6 @@
 // Optimized per-pixel shading with the same results as ShadePixelRef (RdpShade.bf, a direct port of ParaLLEl-RDP's
 // shading.h / combiner.h). Derived from ParaLLEl-RDP (MIT license, Copyright (c) 2020 Themaister); see
-// LICENSE-parallel-rdp.txt.
+// ../../LICENSE-parallel-rdp.txt.
 //
 // Differences from the reference path (all result-neutral, verified by RdpTest's differential test):
 //  - the color combiner runs from per-primitive tables of source slots instead of decoding selectors per pixel

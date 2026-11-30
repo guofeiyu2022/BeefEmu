@@ -1,6 +1,6 @@
 // Ported from ares (ISC license), ares/fc/cartridge/board/{board,hvc-nrom,hvc-sxrom,hvc-txrom,
 // hvc-uxrom,hvc-cnrom,hvc-axrom}.cpp and the iNES -> board table in mia/medium/famicom.cpp.
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 using System;
 using System.IO;
 using System.Collections;

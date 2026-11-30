@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/n64/cartridge: RamDevice (SRAM) and Flash (flash.cpp). Storage is kept as raw big-endian bytes,
 // which is also the on-disk format of the save files.
 using System;

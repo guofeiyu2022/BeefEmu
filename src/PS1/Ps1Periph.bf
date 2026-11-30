@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/ps1/peripheral: SIO0 controller/memory card port, digital gamepad, memory card.
 using System;
 using System.IO;

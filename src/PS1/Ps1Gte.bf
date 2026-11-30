@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/ps1/cpu/interpreter-gte.cpp: the Geometry Transformation Engine (COP2).
 using System;
 

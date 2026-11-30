@@ -1,3 +1,5 @@
+// Copyright (c) 2004-2025 ares team, Near et al.
+// Licensed under the ISC license; see ../../LICENSE-ares.txt.
 // Port of ares/n64/ai (ai.cpp, io.cpp): Audio Interface. The DMA/FIFO logic and interrupts are ported; the
 // resulting samples (dac.left / dac.right) are not sent anywhere yet (phase 2: resample dac.frequency -> 44100).
 using System;

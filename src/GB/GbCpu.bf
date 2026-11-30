@@ -1,5 +1,5 @@
 // Ported from ares (ISC license), ares/gb/cpu/*
-// Copyright (c) 2004-2025 ares team, Near et al. See ../LICENSE-ares.txt
+// Copyright (c) 2004-2025 ares team, Near et al. See ../../LICENSE-ares.txt
 //
 // ares runs the CPU, PPU, APU and the cartridge (RTC) as cooperative threads whose clocks are compared on
 // every T-cycle. A fiber switch per T-cycle is far too slow here, so the threads are simulated: the CPU is the
