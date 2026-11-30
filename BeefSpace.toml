@@ -1,0 +1,11 @@
+FileVersion = 1
+
+[Workspace]
+StartupProject = "BeefEmu"
+
+[Projects]
+BeefEmu = {Path = "."}
+libsdl-beef = {Path = "../libsdl-beef"}
+
+[Configs.Release.Win64]
+BfOptimizationLevel = "O3"
