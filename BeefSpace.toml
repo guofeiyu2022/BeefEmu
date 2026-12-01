@@ -5,7 +5,7 @@ StartupProject = "BeefEmu"
 
 [Projects]
 BeefEmu = {Path = "."}
-libsdl-beef = {Path = "../libsdl-beef"}
+libsdl-beef = {Git = "https://github.com/guofeiyu2022/libsdl-beef"}
 
 [Configs.Release.Win64]
 BfOptimizationLevel = "O3"
