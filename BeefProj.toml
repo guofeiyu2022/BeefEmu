@@ -7,7 +7,7 @@ StartupObject = "BeefEmu.Program"
 
 [Dependencies]
 corlib = "*"
-libsdl-beef = {Git = "https://github.com/guofeiyu2022/libsdl-beef"}
+libsdl-beef = "*"
 
 [Platform.Windows]
 IconFile = "$(ProjectDir)/tools/BeefEmu.ico"
@@ -15,10 +15,6 @@ IconFile = "$(ProjectDir)/tools/BeefEmu.ico"
 [Configs.Debug.Win64]
 TargetDirectory = "$(WorkspaceDir)/dist"
 TargetName = "$(ProjectName)_d"
-LibPaths = ["$(ProjectDir)/../libsdl-beef/dist/windows/x64/lib/SDL3.lib", "$(ProjectDir)/../libsdl-beef/dist/windows/x64/lib/SDL3_ttf.lib"]
-PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/../libsdl-beef/dist/windows/x64/bin/SDL3.dll\", \"$(TargetDir)\")", "CopyFilesIfNewer(\"$(ProjectDir)/../libsdl-beef/dist/windows/x64/bin/SDL3_ttf.dll\", \"$(TargetDir)\")"]
 
 [Configs.Release.Win64]
 TargetDirectory = "$(WorkspaceDir)/dist"
-LibPaths = ["$(ProjectDir)/../libsdl-beef/dist/windows/x64/lib/SDL3.lib", "$(ProjectDir)/../libsdl-beef/dist/windows/x64/lib/SDL3_ttf.lib"]
-PostBuildCmds = ["CopyFilesIfNewer(\"$(ProjectDir)/../libsdl-beef/dist/windows/x64/bin/SDL3.dll\", \"$(TargetDir)\")", "CopyFilesIfNewer(\"$(ProjectDir)/../libsdl-beef/dist/windows/x64/bin/SDL3_ttf.dll\", \"$(TargetDir)\")"]
