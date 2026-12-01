@@ -555,12 +555,14 @@ class Gte
 	public void DPCT(bool lmFlag, int sfValue)
 	{
 		PrologueLmSf(lmFlag, sfValue);
-		V16 c = .() { x = (int16)((int32)(uint8)(rgb[0] >> 0) << 4), y = (int16)((int32)(uint8)(rgb[0] >> 8) << 4), z = (int16)((int32)(uint8)(rgb[0] >> 16) << 4) };
-		DPC(c);
-		DPC(c);
-		DPC(c);
+		// each DPC pushes the colour FIFO (rgb[0] = rgb[1] ...), so RGB0 must be re-read for every pass (RGB0, RGB1, RGB2)
+		DPC(Rgb0Vec());
+		DPC(Rgb0Vec());
+		DPC(Rgb0Vec());
 		Epilogue();
 	}
+
+	V16 Rgb0Vec() => .() { x = (int16)((int32)(uint8)(rgb[0] >> 0) << 4), y = (int16)((int32)(uint8)(rgb[0] >> 8) << 4), z = (int16)((int32)(uint8)(rgb[0] >> 16) << 4) };
 
 	public void GPF(bool lmFlag, int sfValue)
 	{

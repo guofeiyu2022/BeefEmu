@@ -458,7 +458,7 @@ class GpuRender
 		}
 	}
 
-	TriSpan mTri;
+	TriSpan mTri = new .() ~ delete _; // allocated up front: drawing runs on emulation fibers, which must not allocate
 
 	public void Triangle(uint32 flags)
 	{
@@ -528,7 +528,6 @@ class GpuRender
 			vBase = ((int64)xs0.v << 12) + (1 << 11);
 		}
 
-		if (mTri == null) mTri = new TriSpan();
 		let span = mTri;
 		span.r = this;
 		span.flags = pflags;
@@ -652,7 +651,7 @@ class GpuRender
 		}
 	}
 
-	RectSpan mRect;
+	RectSpan mRect = new .() ~ delete _;
 
 	public void RectangleOp(uint32 flags)
 	{
@@ -695,7 +694,6 @@ class GpuRender
 			v += (yStart - y0) * vinc;
 		}
 
-		if (mRect == null) mRect = new RectSpan();
 		let span = mRect;
 		span.r = this;
 		span.flags = flags;

@@ -36,7 +36,7 @@ class Program
 		Console.WriteLine("Game Boy / Game Boy Color options (with --test): --press <button>:<from>[-<to>] (up down left right a b start select cup cdown cleft cright; repeatable),");
 		Console.WriteLine("  --shot-at <frame>:<png> (repeatable), --gbselftest (run the built-in SM83 / mapper / EEPROM checks). Saves: <rom>.sav / .rtc, never written by --test.");
 		Console.WriteLine("Vulkan: --vktest (self-check of the Vulkan compute wrapper: lists GPUs, runs compute smoke tests; env VK_DEVICE=<index>, VK_VALIDATE=1)");
-		Console.WriteLine("keys: arrows, Z=B, X=A, A=L, S=R (GBA), Backspace/RShift=Select, Enter=Start, F5=reset, F2=toggle default/native window size, F4=scaling filter (sharp bilinear / bilinear / nearest / pixel-art Scale2x / bicubic / CRT scanlines / LCD grid / xBR), F6=integer scale on/off, F3=N64 GPU/CPU renderer, F7=N64 internal resolution 1x/2x/4x, Ctrl+O=open ROM, Esc=quit");
+		Console.WriteLine("keys: arrows, Z=B, X=A, A=L, S=R (GBA), Backspace/RShift=Select, Enter=Start, Tab (hold)=fast-forward, F5=reset, F2=toggle default/native window size, F4=scaling filter (sharp bilinear / bilinear / nearest / pixel-art Scale2x / bicubic / CRT scanlines / LCD grid / xBR), F6=integer scale on/off, F3=N64 GPU/CPU renderer, F7=N64 internal resolution 1x/2x/4x, Ctrl+O=open ROM, Esc=quit");
 		Console.WriteLine("  Game Boy Color: Kirby Tilt 'n' Tumble (MBC7) tilt = I/J/K/L (up/left/down/right)");
 	}
 
@@ -111,7 +111,7 @@ class Program
 		if (gbSelfTest) return GbSelfTest.Run();
 		if (vkTest) return VkTest.Run();
 
-		if (ps1Test) return Ps1Tools.RunTest(biosPath != null ? biosPath : "D:/fyguo/Roms/scph1001.bin", testFrames > 0 ? testFrames : 60);
+		if (ps1Test) return Ps1Tools.RunTest(biosPath != null ? (StringView?)biosPath : null, testFrames > 0 ? testFrames : 60);
 
 		bool headless = testFrames > 0 || nestestLog != null || matchPng != null;
 		if (headless)
@@ -237,6 +237,9 @@ class Program
 		int64 frameCount = 0;
 		int64 fpsStart = 0;
 		double nextFrame = 0;
+		bool fastForward = false; // Tab held: run as fast as possible
+		int64 lastPresent = 0;
+		double presentCost = 0; // smoothed ms spent converting, filtering and presenting one frame
 
 		// (Re)creates the picture texture; the scale quality hint is read at creation time.
 		void MakeTexture()
@@ -417,6 +420,7 @@ class Program
 			pad.dDown = keys[(int)SDL_Scancode.SDL_SCANCODE_G];
 			pad.dRight = keys[(int)SDL_Scancode.SDL_SCANCODE_H];
 			pad.slow = keys[(int)SDL_Scancode.SDL_SCANCODE_LSHIFT];
+			fastForward = keys[(int)SDL_Scancode.SDL_SCANCODE_TAB];
 			current.SetPad(pad);
 
 			bool f5 = keys[(int)SDL_Scancode.SDL_SCANCODE_F5];
@@ -503,189 +507,203 @@ class Program
 				ApplyPresentation();
 			}
 
-			bool dbl = filterMode != 0 && (curW & 1) == 0 && (curH & 1) == 0 && PixelScale.IsDoubled(current.Pixels, curW, curH);
-			int32 wantW = dbl ? curW / 2 : curW, wantH = dbl ? curH / 2 : curH;
-			if (wantW != srcW || wantH != srcH)
+			// Tab held (fast-forward): presenting a frame can cost several ms (filters, remote desktop), so it is limited to
+			// about 20% of the time: interval = 5x the measured cost, between 16 ms (~60 Hz) and 100 ms
+			double presentInterval = Math.Clamp(presentCost * 5.0, 16.0, 100.0);
+			bool present = !fastForward || (clock.ElapsedMilliseconds - lastPresent >= presentInterval);
+			if (present)
 			{
-				srcW = wantW;
-				srcH = wantH;
-				MakeTexture();
-			}
-			uint32* srcPix = current.Pixels;
-			if (dbl)
-			{
-				if (halfBuf == null || halfBuf.Count != srcW * srcH) { delete halfBuf; halfBuf = new uint32[srcW * srcH]; }
-				PixelScale.Halve(current.Pixels, curW, curH, &halfBuf[0]);
-				srcPix = &halfBuf[0];
-			}
-
-			SDL.SDL_UpdateTexture(texture, null, srcPix, srcW * 4);
-			SDL.SDL_RenderClear(renderer);
-
-			// xBR (filter 7) needs the GPU: without it the pixel-art path below stands in
-			int32 eff = filterMode;
-			if (eff == 7 && xbr == null)
-			{
-				xbr = new GpuXbr();
-				xbr.Init();
-			}
-			if (eff == 7 && (xbr == null || !xbr.Ready)) eff = 3;
-
-			// Sharp bilinear: scale up by a whole number with nearest (crisp pixels), then let the bilinear filter
-			// do only the small remaining fraction, so edges stay sharp without uneven pixel widths.
-			bool sharp = false;
-			// Pixel-art enlargement (Scale2x twice) for small 2D pictures; large ones (PlayStation 640x480) fall through
-			// to the plain path below because 4x of them would cost too much per frame on the CPU.
-			if (eff == 3 && srcW * 4 <= 2048 && srcH * 4 <= 2048)
-			{
-				if (pixTex == null)
+				lastPresent = clock.ElapsedMilliseconds;
+				int64 presentStart = clock.ElapsedMicroseconds;
+				defer
 				{
-					pix2 = new uint32[srcW * 2 * srcH * 2];
-					pix4 = new uint32[srcW * 4 * srcH * 4];
-					pixTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STREAMING, srcW * 4, srcH * 4);
-					SDL.SDL_SetTextureScaleMode(pixTex, .SDL_SCALEMODE_LINEAR);
+					double ms = (clock.ElapsedMicroseconds - presentStart) / 1000.0;
+					presentCost = presentCost * 0.9 + ms * 0.1;
 				}
-				PixelScale.Scale2x(srcPix, srcW, srcH, &pix2[0]);
-				PixelScale.Scale2x(&pix2[0], srcW * 2, srcH * 2, &pix4[0]);
-				SDL.SDL_UpdateTexture(pixTex, null, &pix4[0], srcW * 4 * 4);
-				SDL.SDL_RenderTexture(renderer, pixTex, null, null);
-				sharp = true;
-			}
-			if (eff == 7)
-			{
-				// xBR-lv2 enlarged by a whole factor on the GPU, then bilinear to the window
-				int32 outW = 0, outH = 0;
-				SDL.SDL_GetRenderOutputSize(renderer, &outW, &outH);
-				float fit = Math.Min((float)outW / srcW, (float)outH / srcH);
-				int32 k = Math.Min(Math.Max(2, (int32)Math.Ceiling(fit)), 4);
-				if (fit > 1.0f && srcW * k <= 2048 && srcH * k <= 2048 && srcW * srcH <= 640 * 480)
+				bool dbl = filterMode != 0 && (curW & 1) == 0 && (curH & 1) == 0 && PixelScale.IsDoubled(current.Pixels, curW, curH);
+				int32 wantW = dbl ? curW / 2 : curW, wantH = dbl ? curH / 2 : curH;
+				if (wantW != srcW || wantH != srcH)
 				{
-					if (xbrTex == null || xbrK != k)
-					{
-						if (xbrTex != null) SDL.SDL_DestroyTexture(xbrTex);
-						delete xbrBuf;
-						xbrBuf = new uint32[srcW * k * srcH * k];
-						xbrTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STREAMING, srcW * k, srcH * k);
-						SDL.SDL_SetTextureScaleMode(xbrTex, .SDL_SCALEMODE_LINEAR);
-						xbrK = k;
-					}
-					if (xbr.Enlarge(srcPix, srcW, srcH, k, &xbrBuf[0]))
-					{
-						SDL.SDL_UpdateTexture(xbrTex, null, &xbrBuf[0], srcW * k * 4);
-						SDL.SDL_RenderTexture(renderer, xbrTex, null, null);
-						sharp = true;
-					}
+					srcW = wantW;
+					srcH = wantH;
+					MakeTexture();
 				}
-			}
-			if (filterMode == 4)
-			{
-				// Catmull-Rom enlargement by a whole factor (the next whole number above the window scale, at most 4), then bilinear to the window
-				int32 outW = 0, outH = 0;
-				SDL.SDL_GetRenderOutputSize(renderer, &outW, &outH);
-				float fit = Math.Min((float)outW / srcW, (float)outH / srcH);
-				int32 k = Math.Min(Math.Max(2, (int32)Math.Ceiling(fit)), 4);
-				if (fit > 1.0f && srcW * k <= 2048 && srcH * k <= 2048)
+				uint32* srcPix = current.Pixels;
+				if (dbl)
 				{
-					if (bicTex == null || bicK != k)
+					if (halfBuf == null || halfBuf.Count != srcW * srcH) { delete halfBuf; halfBuf = new uint32[srcW * srcH]; }
+					PixelScale.Halve(current.Pixels, curW, curH, &halfBuf[0]);
+					srcPix = &halfBuf[0];
+				}
+
+				SDL.SDL_UpdateTexture(texture, null, srcPix, srcW * 4);
+				SDL.SDL_RenderClear(renderer);
+
+				// xBR (filter 7) needs the GPU: without it the pixel-art path below stands in
+				int32 eff = filterMode;
+				if (eff == 7 && xbr == null)
+				{
+					xbr = new GpuXbr();
+					xbr.Init();
+				}
+				if (eff == 7 && (xbr == null || !xbr.Ready)) eff = 3;
+
+				// Sharp bilinear: scale up by a whole number with nearest (crisp pixels), then let the bilinear filter
+				// do only the small remaining fraction, so edges stay sharp without uneven pixel widths.
+				bool sharp = false;
+				// Pixel-art enlargement (Scale2x twice) for small 2D pictures; large ones (PlayStation 640x480) fall through
+				// to the plain path below because 4x of them would cost too much per frame on the CPU.
+				if (eff == 3 && srcW * 4 <= 2048 && srcH * 4 <= 2048)
+				{
+					if (pixTex == null)
 					{
-						if (bicTex != null) SDL.SDL_DestroyTexture(bicTex);
-						delete bic1;
-						delete bic2;
-						bic1 = new uint32[srcW * k * srcH];
-						bic2 = new uint32[srcW * k * srcH * k];
-						bicTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STREAMING, srcW * k, srcH * k);
-						SDL.SDL_SetTextureScaleMode(bicTex, .SDL_SCALEMODE_LINEAR);
-						bicK = k;
+						pix2 = new uint32[srcW * 2 * srcH * 2];
+						pix4 = new uint32[srcW * 4 * srcH * 4];
+						pixTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STREAMING, srcW * 4, srcH * 4);
+						SDL.SDL_SetTextureScaleMode(pixTex, .SDL_SCALEMODE_LINEAR);
 					}
-					PixelScale.Bicubic(srcPix, srcW, srcH, k, &bic1[0], &bic2[0]);
-					SDL.SDL_UpdateTexture(bicTex, null, &bic2[0], srcW * k * 4);
-					SDL.SDL_RenderTexture(renderer, bicTex, null, null);
+					PixelScale.Scale2x(srcPix, srcW, srcH, &pix2[0]);
+					PixelScale.Scale2x(&pix2[0], srcW * 2, srcH * 2, &pix4[0]);
+					SDL.SDL_UpdateTexture(pixTex, null, &pix4[0], srcW * 4 * 4);
+					SDL.SDL_RenderTexture(renderer, pixTex, null, null);
 					sharp = true;
 				}
-			}
-			// filters 5 (CRT) and 6 (LCD) use the sharp bilinear picture as their base and add an overlay below
-			if (filterMode == 2 || filterMode == 5 || filterMode == 6)
-			{
-				int32 outW = 0, outH = 0;
-				SDL.SDL_GetRenderOutputSize(renderer, &outW, &outH);
-				float fit = Math.Min((float)outW / srcW, (float)outH / srcH);
-				if (integerScale) fit = Math.Max(1.0f, Math.Floor(fit));
-				if (fit > 1.0f)
+				if (eff == 7)
 				{
-					// Nearest to a whole-number step (at least 2x: 1x would be plain bilinear) then bilinear to the window: edges get a
-					// short transition. A translucent plain-bilinear layer on top softens it further, between "sharp" and bilinear.
-					int32 k = Math.Min(Math.Max(2, (int32)Math.Round(fit * 0.5f)), Math.Max(1, 4096 / srcW));
-					if (k != sharpK)
+					// xBR-lv2 enlarged by a whole factor on the GPU, then bilinear to the window
+					int32 outW = 0, outH = 0;
+					SDL.SDL_GetRenderOutputSize(renderer, &outW, &outH);
+					float fit = Math.Min((float)outW / srcW, (float)outH / srcH);
+					int32 k = Math.Min(Math.Max(2, (int32)Math.Ceiling(fit)), 4);
+					if (fit > 1.0f && srcW * k <= 2048 && srcH * k <= 2048 && srcW * srcH <= 640 * 480)
 					{
-						if (sharpTex != null) SDL.SDL_DestroyTexture(sharpTex);
-						sharpTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_TARGET, srcW * k, srcH * k);
-						SDL.SDL_SetTextureScaleMode(sharpTex, .SDL_SCALEMODE_LINEAR);
-						sharpK = k;
-					}
-					if (sharpTex != null)
-					{
-						SDL.SDL_SetRenderTarget(renderer, sharpTex);
-						SDL.SDL_RenderTexture(renderer, texture, null, null);
-						SDL.SDL_SetRenderTarget(renderer, null);
-						SDL.SDL_RenderTexture(renderer, sharpTex, null, null);
-						if (linTex == null)
+						if (xbrTex == null || xbrK != k)
 						{
-							linTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STREAMING, srcW, srcH);
-							SDL.SDL_SetTextureScaleMode(linTex, .SDL_SCALEMODE_LINEAR);
-							SDL.SDL_SetTextureBlendMode(linTex, (SDL_BlendMode)SDL.SDL_BLENDMODE_BLEND);
-							SDL.SDL_SetTextureAlphaMod(linTex, 110);
+							if (xbrTex != null) SDL.SDL_DestroyTexture(xbrTex);
+							delete xbrBuf;
+							xbrBuf = new uint32[srcW * k * srcH * k];
+							xbrTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STREAMING, srcW * k, srcH * k);
+							SDL.SDL_SetTextureScaleMode(xbrTex, .SDL_SCALEMODE_LINEAR);
+							xbrK = k;
 						}
-						SDL.SDL_UpdateTexture(linTex, null, srcPix, srcW * 4);
-						SDL.SDL_RenderTexture(renderer, linTex, null, null);
+						if (xbr.Enlarge(srcPix, srcW, srcH, k, &xbrBuf[0]))
+						{
+							SDL.SDL_UpdateTexture(xbrTex, null, &xbrBuf[0], srcW * k * 4);
+							SDL.SDL_RenderTexture(renderer, xbrTex, null, null);
+							sharp = true;
+						}
+					}
+				}
+				if (filterMode == 4)
+				{
+					// Catmull-Rom enlargement by a whole factor (the next whole number above the window scale, at most 4), then bilinear to the window
+					int32 outW = 0, outH = 0;
+					SDL.SDL_GetRenderOutputSize(renderer, &outW, &outH);
+					float fit = Math.Min((float)outW / srcW, (float)outH / srcH);
+					int32 k = Math.Min(Math.Max(2, (int32)Math.Ceiling(fit)), 4);
+					if (fit > 1.0f && srcW * k <= 2048 && srcH * k <= 2048)
+					{
+						if (bicTex == null || bicK != k)
+						{
+							if (bicTex != null) SDL.SDL_DestroyTexture(bicTex);
+							delete bic1;
+							delete bic2;
+							bic1 = new uint32[srcW * k * srcH];
+							bic2 = new uint32[srcW * k * srcH * k];
+							bicTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STREAMING, srcW * k, srcH * k);
+							SDL.SDL_SetTextureScaleMode(bicTex, .SDL_SCALEMODE_LINEAR);
+							bicK = k;
+						}
+						PixelScale.Bicubic(srcPix, srcW, srcH, k, &bic1[0], &bic2[0]);
+						SDL.SDL_UpdateTexture(bicTex, null, &bic2[0], srcW * k * 4);
+						SDL.SDL_RenderTexture(renderer, bicTex, null, null);
 						sharp = true;
 					}
 				}
-			}
-			if (!sharp) SDL.SDL_RenderTexture(renderer, texture, null, null);
-			if (filterMode == 5 || filterMode == 6)
-			{
-				// CRT: 4 rows of the mask per source line (dark at the edges of a line); LCD: a 3x3 block per source pixel with a dark right column / bottom row
-				int32 mw = filterMode == 5 ? 1 : srcW * 3;
-				int32 mh = filterMode == 5 ? srcH * 4 : srcH * 3;
-				if (mw <= 4096 && mh <= 4096)
+				// filters 5 (CRT) and 6 (LCD) use the sharp bilinear picture as their base and add an overlay below
+				if (filterMode == 2 || filterMode == 5 || filterMode == 6)
 				{
-					if (maskTex == null || maskKind != filterMode || maskW != mw || maskH != mh)
+					int32 outW = 0, outH = 0;
+					SDL.SDL_GetRenderOutputSize(renderer, &outW, &outH);
+					float fit = Math.Min((float)outW / srcW, (float)outH / srcH);
+					if (integerScale) fit = Math.Max(1.0f, Math.Floor(fit));
+					if (fit > 1.0f)
 					{
-						if (maskTex != null) SDL.SDL_DestroyTexture(maskTex);
-						uint32[] mask = new uint32[mw * mh];
-						for (int32 y < mh)
-							for (int32 x < mw)
+						// Nearest to a whole-number step (at least 2x: 1x would be plain bilinear) then bilinear to the window: edges get a
+						// short transition. A translucent plain-bilinear layer on top softens it further, between "sharp" and bilinear.
+						int32 k = Math.Min(Math.Max(2, (int32)Math.Round(fit * 0.5f)), Math.Max(1, 4096 / srcW));
+						if (k != sharpK)
+						{
+							if (sharpTex != null) SDL.SDL_DestroyTexture(sharpTex);
+							sharpTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_TARGET, srcW * k, srcH * k);
+							SDL.SDL_SetTextureScaleMode(sharpTex, .SDL_SCALEMODE_LINEAR);
+							sharpK = k;
+						}
+						if (sharpTex != null)
+						{
+							SDL.SDL_SetRenderTarget(renderer, sharpTex);
+							SDL.SDL_RenderTexture(renderer, texture, null, null);
+							SDL.SDL_SetRenderTarget(renderer, null);
+							SDL.SDL_RenderTexture(renderer, sharpTex, null, null);
+							if (linTex == null)
 							{
-								uint32 a;
-								if (filterMode == 5)
-									a = (y & 3) == 0 || (y & 3) == 3 ? 100U : 28U;
-								else
-								{
-									bool col = x % 3 == 2, row = y % 3 == 2;
-									a = col && row ? 110U : (col || row ? 70U : 0U);
-								}
-								mask[y * mw + x] = a << 24;
+								linTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STREAMING, srcW, srcH);
+								SDL.SDL_SetTextureScaleMode(linTex, .SDL_SCALEMODE_LINEAR);
+								SDL.SDL_SetTextureBlendMode(linTex, (SDL_BlendMode)SDL.SDL_BLENDMODE_BLEND);
+								SDL.SDL_SetTextureAlphaMod(linTex, 110);
 							}
-						maskTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STATIC, mw, mh);
-						SDL.SDL_UpdateTexture(maskTex, null, &mask[0], mw * 4);
-						SDL.SDL_SetTextureScaleMode(maskTex, .SDL_SCALEMODE_LINEAR);
-						SDL.SDL_SetTextureBlendMode(maskTex, (SDL_BlendMode)SDL.SDL_BLENDMODE_BLEND);
-						delete mask;
-						maskKind = filterMode;
-						maskW = mw;
-						maskH = mh;
+							SDL.SDL_UpdateTexture(linTex, null, srcPix, srcW * 4);
+							SDL.SDL_RenderTexture(renderer, linTex, null, null);
+							sharp = true;
+						}
 					}
-					SDL.SDL_RenderTexture(renderer, maskTex, null, null);
 				}
+				if (!sharp) SDL.SDL_RenderTexture(renderer, texture, null, null);
+				if (filterMode == 5 || filterMode == 6)
+				{
+					// CRT: 4 rows of the mask per source line (dark at the edges of a line); LCD: a 3x3 block per source pixel with a dark right column / bottom row
+					int32 mw = filterMode == 5 ? 1 : srcW * 3;
+					int32 mh = filterMode == 5 ? srcH * 4 : srcH * 3;
+					if (mw <= 4096 && mh <= 4096)
+					{
+						if (maskTex == null || maskKind != filterMode || maskW != mw || maskH != mh)
+						{
+							if (maskTex != null) SDL.SDL_DestroyTexture(maskTex);
+							uint32[] mask = new uint32[mw * mh];
+							for (int32 y < mh)
+								for (int32 x < mw)
+								{
+									uint32 a;
+									if (filterMode == 5)
+										a = (y & 3) == 0 || (y & 3) == 3 ? 100U : 28U;
+									else
+									{
+										bool col = x % 3 == 2, row = y % 3 == 2;
+										a = col && row ? 110U : (col || row ? 70U : 0U);
+									}
+									mask[y * mw + x] = a << 24;
+								}
+							maskTex = SDL.SDL_CreateTexture(renderer, .SDL_PIXELFORMAT_ARGB8888, .SDL_TEXTUREACCESS_STATIC, mw, mh);
+							SDL.SDL_UpdateTexture(maskTex, null, &mask[0], mw * 4);
+							SDL.SDL_SetTextureScaleMode(maskTex, .SDL_SCALEMODE_LINEAR);
+							SDL.SDL_SetTextureBlendMode(maskTex, (SDL_BlendMode)SDL.SDL_BLENDMODE_BLEND);
+							delete mask;
+							maskKind = filterMode;
+							maskW = mw;
+							maskH = mh;
+						}
+						SDL.SDL_RenderTexture(renderer, maskTex, null, null);
+					}
+				}
+				overlay.Draw(curW, curH, integerScale, clock.ElapsedMilliseconds, current.Name);
+				SDL.SDL_RenderPresent(renderer);
 			}
-			overlay.Draw(curW, curH, integerScale, clock.ElapsedMilliseconds, current.Name);
-			SDL.SDL_RenderPresent(renderer);
 
 			// audio: interleaved floats -> 16-bit queue
 			int32 count;
 			while ((count = current.DrainAudio(drain.CArray(), 16384)) > 0)
 			{
-				if (hasAudio)
+				if (hasAudio && !fastForward) // fast-forward drops the audio instead of piling it up in the queue
 				{
 					for (int i < count)
 					{
@@ -699,7 +717,12 @@ class Program
 				if (count < 16384) break;
 			}
 
-			if (hasAudio)
+			if (fastForward)
+			{
+				// no speed limit; restart the frame timer so releasing Tab does not run frames to "catch up"
+				nextFrame = clock.ElapsedMilliseconds;
+			}
+			else if (hasAudio)
 			{
 				// pace by audio: keep roughly 3 frames queued (bytes per frame = rate / 60 * channels * 2)
 				uint32 limit = (uint32)(devRate / 60 * devChannels * 2 * 3);
@@ -716,7 +739,7 @@ class Program
 			if (clock.ElapsedMilliseconds - fpsStart >= 1000)
 			{
 				double fps = frameCount * 1000.0 / (clock.ElapsedMilliseconds - fpsStart);
-				String t = scope $"{title} - {fps:F1} fps - {FilterName(filterMode)}{(integerScale ? ", integer scale" : "")}";
+				String t = scope $"{title} - {fps:F1} fps{(fastForward ? " (fast-forward)" : "")} - {FilterName(filterMode)}{(integerScale ? ", integer scale" : "")}";
 				if (let g = current as N64Game)
 				{
 					String label = scope .();

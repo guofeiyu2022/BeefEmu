@@ -314,6 +314,12 @@ class CdImage
 			fileBase += (int32)fileSectors;
 		}
 		s.leadOutLba = fileBase;
+		// nall Session::decode: track 1 always owns the 150-sector pregap before its index 1 (LBA -150..-1)
+		if (s.tracks[1].has[1] && !s.tracks[1].has[0])
+		{
+			s.tracks[1].has[0] = true;
+			s.tracks[1].lba[0] = s.tracks[1].lba[1] - 150;
+		}
 		s.Synchronize();
 		if (s.firstTrack > 99) { error.Append("no tracks"); return false; }
 

@@ -38,7 +38,7 @@ class Gpu : MemDevice, IThreadMain
 	bool mPendingTextureTiming;
 	uint32 mTextureCyclesAtQueue, mTextureBlendPixelsAtQueue;
 	public uint8[] mDitherTable = new uint8[4 * 4 * 256] ~ delete _;
-	static GColor[] sColorTable;
+	static GColor[] sColorTable ~ delete _;
 
 	// display
 	public uint32 mDisplayDotclock, mDisplayWidth, mDisplayHeight;

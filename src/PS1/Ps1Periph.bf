@@ -101,20 +101,27 @@ class MemoryCard : PeripheralDevice
 		mFlag |= 16; // unknown
 	}
 
+	// set when the card file exists but is not a raw 128 KiB image (e.g. a .gme with a header, a truncated file):
+	// the blank card used instead must never overwrite it
+	public bool mSaveBlocked;
+
 	public void Load(StringView path)
 	{
+		mSaveBlocked = false;
+		if (!File.Exists(path)) return;
 		var data = scope List<uint8>();
-		if (File.ReadAll(path, data) case .Ok)
+		if ((File.ReadAll(path, data) case .Ok) && (data.Count == 128 * 1024))
 		{
-			if (data.Count == 128 * 1024)
-			{
-				for (int i < data.Count) mMemory.mData[i] = data[i];
-			}
+			for (int i < data.Count) mMemory.mData[i] = data[i];
+			return;
 		}
+		mSaveBlocked = true;
+		Console.WriteLine($"memory card {path}: not a raw 128 KiB image, using a blank card and never saving over it");
 	}
 
 	public void Save(StringView path)
 	{
+		if (mSaveBlocked) return;
 		File.WriteAll(path, Span<uint8>(mMemory.mData, 128 * 1024));
 	}
 

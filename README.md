@@ -45,7 +45,7 @@ Run the following in PowerShell:
 & 'C:\Program Files\BeefLang\bin\BeefBuild.exe' `
   -config=Debug `
   -platform=Win64 `
-  -workspace='D:\fyguo\study\beeflang\BeefEmu'
+  -workspace='<path-to>\BeefEmu'
 ```
 
 Release build:
@@ -54,7 +54,7 @@ Release build:
 & 'C:\Program Files\BeefLang\bin\BeefBuild.exe' `
   -config=Release `
   -platform=Win64 `
-  -workspace='D:\fyguo\study\beeflang\BeefEmu'
+  -workspace='<path-to>\BeefEmu'
 ```
 
 Output files:
@@ -63,6 +63,16 @@ Output files:
 | --- | --- |
 | Debug | `dist/BeefEmu_d.exe` |
 | Release | `dist/BeefEmu.exe` |
+
+### Debug Build Memory-Leak Check
+
+The Debug build (`BeefEmu_d.exe`) checks for leaked objects when the process exits and shows a "Fatal Error!" dialog listing them. A clean exit shows no dialog. When you change code, keep these rules in mind:
+
+- Every `static` field that is assigned with `new` needs `~ delete _` (or an explicit delete); static fields are not treated as references by the leak check.
+- The GBA, SNES, N64 and PlayStation cores run their emulated components as Win32 fibers (`src/Scheduler.bf`). Code that runs on a fiber must not allocate heap memory, so everything it touches is created up front on the main thread.
+- `Scheduler.Enter` registers the main thread's stack with the leak checker while it is switched into a fiber (`HostStackRoot`); without that, objects referenced only from `Main` would be reported as leaks.
+
+The Release build does no leak check.
 
 ## Quick Start
 
@@ -102,7 +112,7 @@ You can also specify it with `--bios <file>`. The included `testfiles/gba-bios/b
 
 **PlayStation**
 
-Based on the disc region, the emulator looks for BIOS names such as `scph5500.bin`, `scph5501.bin`, and `scph5502.bin`. Place the BIOS next to the `.cue` file, in its parent directory, or next to the executable. Using `--bios <file>` is the most explicit option.
+Based on the disc region, the emulator looks for BIOS names such as `scph5500.bin`, `scph5501.bin`, and `scph5502.bin` (older models of the same region are tried too). The search order is: the folder of the `.cue` file, its parent folder, the executable's folder, and finally `bios/` next to the executable. Using `--bios <file>` is the most explicit option. The BIOS region (Japan / America / Europe) is detected from the file name, so keep the `scphNNNN` part; `SCPH-5502.bin` and `scph_5502.bin` are accepted as well.
 
 The disc data files referenced by the `.cue` must remain at their expected paths. The PlayStation frontend currently accepts `.cue` files only, not `.iso` or `.bin` files directly.
 
@@ -126,7 +136,14 @@ The disc data files referenced by the `.cue` must remain at their expected paths
 | `F6` | Toggle integer scaling |
 | `F7` | N64: GPU renderer internal resolution 1x / 2x / 4x |
 | `F9` | N64: switch GPU / CPU VI filters |
+| `Tab` (hold) | Fast-forward: run without the speed limit; sound is muted while held |
 | `Esc` | Quit |
+
+### Speed Limit and Fast-Forward
+
+In windowed mode emulation is locked to the console's real speed (about 60 fps for NES, SNES, N64 and NTSC PlayStation, 50 fps for PAL): it is paced by the audio queue, or by a timer when there is no audio device. The title bar therefore never shows much more than the console's native frame rate; `--test` runs headless and unthrottled and shows the real emulation speed.
+
+Hold `Tab` to remove the limit. The picture is then refreshed less often (about 60 times per second on a fast machine, less when drawing is slow) so more time goes to emulation, the audio produced in the meantime is discarded, and the title bar shows `(fast-forward)`. Releasing `Tab` returns to normal speed immediately.
 
 ### System-Specific Controls
 
@@ -166,6 +183,8 @@ In windowed mode, saves are written when switching games or exiting normally. Fi
 | PlayStation | `.mcd` |
 
 Headless `--test` runs for NES, SNES, GB/GBC, GBA, and N64 do not write battery saves. N64 headless tests load and save cartridge data only when `N64_SAVE` is set.
+
+PlayStation memory cards are raw 128 KiB images named after the `.cue` (`game.mcd`), so each disc of a multi-disc game has its own card. If an existing `.mcd` has a different size (for example a DexDrive `.gme` with a header or a truncated file), the emulator prints a message, uses a blank card for that session and never writes over the file. Reopening the same disc with `Ctrl+O` saves the running game's card first, so its saves are kept.
 
 ## Command-Line Options
 
@@ -239,6 +258,8 @@ jsmolka/gba-tests reports the failed test number in `r12`; `r12 = 0` means the t
 $env:PS1_DISC = 'D:\Roms\game.cue'
 .\dist\BeefEmu.exe --ps1test --bios 'D:\Bios\scph5501.bin' --test 60
 ```
+
+Without `--bios`, `--ps1test` searches for a BIOS the same way windowed mode does (see [BIOS Placement](#bios-placement)), using the disc named by `PS1_DISC` to pick the region; with no disc it prefers the American BIOS (SCPH-5501 / 1001). The BIOS actually used is printed as `bios: <path>`.
 
 PlayStation headless tests also support `PS1_TAP`, `PS1_SHOT`, `PS1_SHOTEVERY`, and `PS1_SHOTDIR`.
 

@@ -122,6 +122,7 @@ class Overlay
 		Row("F1", "Show / hide this help");
 		Row("Ctrl+O", "Open a game (ROM / disc)");
 		Row("F5", "Reset");
+		Row("Tab (hold)", "Fast-forward: no speed limit, sound muted");
 		Row("F2", "Window size: default scale / native size");
 		Row("F4", "Scaling filter: sharp bilinear / bilinear / nearest / pixel-art / bicubic / CRT / LCD / xBR");
 		Row("F6", "Integer scaling on / off");

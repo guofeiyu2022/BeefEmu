@@ -102,7 +102,6 @@ class RamBlock : MemDevice
 	public override void WriteWord(uint32 address, uint32 value) { if (mWritable) *(uint32*)(&mData[address & mMaskWord]) = value; }
 
 	// for PS1 GPU rendering at 24bpp
-	public uint32 ReadWordUnaligned(uint32 address) => *(uint32*)(&mData[address & mMaskByte]);
 }
 
 class Unmapped : MemDevice

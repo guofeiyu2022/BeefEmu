@@ -1523,7 +1523,7 @@ class Cpu : IThreadMain
 			mFrame[1] = mFrame[2];
 			return;
 		}
-		ExcReservedInstruction();
+		// other COP0 functions (TLBR/TLBWI/TLBWR/TLBP on this TLB-less R3000A) are ignored, as in ares
 	}
 
 	static bool SccRegisterMissing(int index) => index <= 2 || index == 4 || index == 10;

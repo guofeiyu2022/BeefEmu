@@ -29,6 +29,43 @@ static class Fiber
 	[Import("kernel32.lib"), CLink, CallingConvention(.Stdcall)] public static extern void* CreateFiber(uint stackSize, FiberProc proc, void* param);
 	[Import("kernel32.lib"), CLink, CallingConvention(.Stdcall)] public static extern void SwitchToFiber(void* fiber);
 	[Import("kernel32.lib"), CLink, CallingConvention(.Stdcall)] public static extern void DeleteFiber(void* fiber);
+	[Import("kernel32.lib"), CLink, CallingConvention(.Stdcall)] public static extern void GetCurrentThreadStackLimits(out uint low, out uint high);
+}
+
+// The Beef Debug runtime's leak-detecting GC scans every thread's stack from the suspended thread's stack pointer up to
+// the stack base in the TEB. While the host thread is inside a fiber, SwitchToFiber has swapped the TEB stack range to
+// the fiber's stack, so the host's own stack (Main's args, scope-allocated games and everything only they reference)
+// is never scanned and those objects are reported as leaks on exit. This root callback scans the parked host stack.
+static class HostStackRoot
+{
+	static volatile uint sParkedSp; // stack pointer of the host while it is switched away to a fiber, 0 otherwise
+	static uint sStackHigh;
+	static bool sRegistered;
+
+	public static void Park(void* sp)
+	{
+#if BF_ENABLE_REALTIME_LEAK_CHECK
+		if (!sRegistered)
+		{
+			sRegistered = true;
+			// the GC owns the delegate: its root-callback Event deletes it when the GC shuts down
+			GC.AddRootCallback(new => MarkHostStack);
+		}
+		Fiber.GetCurrentThreadStackLimits(var low, out sStackHigh);
+		sParkedSp = (uint)(int)sp;
+#endif
+	}
+
+	public static void Unpark() { sParkedSp = 0; }
+
+	// Runs on the GC thread while the other threads are suspended: must not allocate.
+	static Result<void> MarkHostStack()
+	{
+		uint sp = sParkedSp;
+		if ((sp != 0) && (sp < sStackHigh))
+			GC.Mark((void*)(int)sp, (int)(sStackHigh - sp));
+		return .Ok;
+	}
 }
 
 class Thread
@@ -242,7 +279,10 @@ class Scheduler
 		mHost = mActive;
 		mActive = mResume;
 		if (mProfile) { mProfLast = System.Diagnostics.Stopwatch.GetTimestamp(); ProfSwitch(ResumeId()); }
+		int marker = 0;
+		HostStackRoot.Park(&marker);
 		Fiber.SwitchToFiber(mResume);
+		HostStackRoot.Unpark();
 	}
 
 	public void Exit()

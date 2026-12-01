@@ -9,24 +9,15 @@ namespace BeefEmu.PS1;
 static class Ps1Tools
 {
 
-	public static int RunTest(StringView biosPath, int frames)
+	// biosPath: --bios, or null to search like the window frontend (next to PS1_DISC, the executable, the Roms folder)
+	public static int RunTest(StringView? biosPath, int frames)
 	{
-		var bios = scope List<uint8>();
-		if (File.ReadAll(biosPath, bios) case .Err)
-		{
-			Console.WriteLine($"cannot read BIOS {biosPath}");
-			return 1;
-		}
 		let ps1 = new Ps1();
 		defer delete ps1;
-		String error = scope .();
-		if (!ps1.LoadBios(Span<uint8>(bios.Ptr, bios.Count), error))
-		{
-			Console.WriteLine($"BIOS error: {error}");
-			return 1;
-		}
+		// the disc is inserted first: its region decides which BIOS image is searched for
 		String discPath = scope .();
-		if (Environment.GetEnvironmentVariable("PS1_DISC", discPath) case .Ok)
+		bool hasDisc = Environment.GetEnvironmentVariable("PS1_DISC", discPath) case .Ok;
+		if (hasDisc)
 		{
 			String derr = scope .();
 			if (!ps1.mDisc.Insert(discPath, derr))
@@ -35,6 +26,35 @@ static class Ps1Tools
 				return 1;
 			}
 			Console.WriteLine($"disc: region={ps1.mDisc.[Friend]Region} audio={ps1.mDisc.AudioCD}");
+		}
+		else
+			discPath.Clear();
+
+		String biosFile = scope .();
+		if (biosPath != null)
+			biosFile.Set(biosPath.Value);
+		else
+		{
+			String region = scope .();
+			if (hasDisc) Ps1Game.NormalizeRegion(ps1.mDisc.Region, region);
+			if (!Ps1Game.FindBios("", discPath, region, biosFile))
+			{
+				Console.WriteLine("PlayStation BIOS not found: pass --bios <file>");
+				return 1;
+			}
+		}
+		Console.WriteLine($"bios: {biosFile}");
+		var bios = scope List<uint8>();
+		if (File.ReadAll(biosFile, bios) case .Err)
+		{
+			Console.WriteLine($"cannot read BIOS {biosFile}");
+			return 1;
+		}
+		String error = scope .();
+		if (!ps1.LoadBios(Span<uint8>(bios.Ptr, bios.Count), error))
+		{
+			Console.WriteLine($"BIOS error: {error}");
+			return 1;
 		}
 		ps1.Power(false);
 
@@ -86,7 +106,6 @@ class Ps1Game : IGame
 	public String mBiosPath = new .() ~ delete _;
 	public bool mSaveEnabled = true;
 	uint32[] mOut = new uint32[640 * 480] ~ delete _;
-	float[] mDrain = new float[8192] ~ delete _;
 
 	public ~this() { Close(); }
 
@@ -103,19 +122,34 @@ class Ps1Game : IGame
 
 	public bool Accepts(StringView path) => path.EndsWith(".cue", .OrdinalIgnoreCase);
 
+	void SaveCard()
+	{
+		if (mPs1 == null || !mSaveEnabled) return;
+		if (let card = mPs1.mPeripheral.mMemoryCard[0] as MemoryCard) card.Save(mCardPath);
+	}
+
 	public void Close()
 	{
 		if (mPs1 == null) return;
-		if (mSaveEnabled)
-			if (let card = mPs1.mPeripheral.mMemoryCard[0] as MemoryCard) card.Save(mCardPath);
+		SaveCard();
 		delete mPs1;
 		mPs1 = null;
 	}
 
-	// looks for a BIOS image next to the disc, in its parent folder, next to the executable or in the Roms folder
-	bool FindBios(StringView cuePath, StringView region, String result)
+	// disc region string -> "NTSC-J" / "NTSC-U" / "PAL", or empty when unknown (FindBios then prefers America)
+	public static void NormalizeRegion(StringView discRegion, String result)
 	{
-		if (mBiosPath.Length > 0 && File.Exists(mBiosPath)) { result.Set(mBiosPath); return true; }
+		result.Set(discRegion);
+		if (result.Contains("NTSC-J")) result.Set("NTSC-J");
+		else if (result.Contains("NTSC-U") && result.Contains("PAL")) result.Clear();
+		else if (result.Contains("NTSC-U")) result.Set("NTSC-U");
+		else if (result.Contains("PAL")) result.Set("PAL");
+	}
+
+	// looks for a BIOS image next to the disc, in its parent folder, next to the executable or in the Roms folder
+	public static bool FindBios(StringView explicitPath, StringView cuePath, StringView region, String result)
+	{
+		if (explicitPath.Length > 0 && File.Exists(explicitPath)) { result.Set(explicitPath); return true; }
 		// default: scph5500 (Japan) / 5501 (America) / 5502 (Europe) by disc region, then older models of the same region
 		String[7] names;
 		if (region == "NTSC-J") names = .("scph5500.bin", "scph1000.bin", "scph3000.bin", "scph5501.bin", "scph1001.bin", "scph5502.bin", "scph1002.bin");
@@ -123,12 +157,15 @@ class Ps1Game : IGame
 		else names = .("scph5501.bin", "scph1001.bin", "scph7001.bin", "scph5502.bin", "scph1002.bin", "scph5500.bin", "scph1000.bin");
 		var dirs = scope List<String>();
 		defer { for (let d in dirs) delete d; }
-		var cueDir = new String();
-		Path.GetDirectoryPath(cuePath, cueDir);
-		dirs.Add(cueDir);
-		var parent = new String();
-		Path.GetDirectoryPath(cueDir, parent);
-		dirs.Add(parent);
+		if (cuePath.Length > 0)
+		{
+			var cueDir = new String();
+			Path.GetDirectoryPath(cuePath, cueDir);
+			dirs.Add(cueDir);
+			var parent = new String();
+			Path.GetDirectoryPath(cueDir, parent);
+			dirs.Add(parent);
+		}
 		var exeDir = new String();
 		var exe = scope String();
 		Environment.GetExecutableFilePath(exe);
@@ -137,6 +174,7 @@ class Ps1Game : IGame
 		var exeBios = new String();
 		Path.InternalCombine(exeBios, exeDir, "bios");
 		dirs.Add(exeBios);
+		dirs.Add(new String("C:/fyguo/Roms"));
 		dirs.Add(new String("D:/fyguo/Roms"));
 		for (let d in dirs)
 		{
@@ -159,16 +197,13 @@ class Ps1Game : IGame
 			delete ps1;
 			return false;
 		}
-		String region = scope .(ps1.mDisc.Region);
-		if (region.Contains("NTSC-J")) region.Set("NTSC-J");
-		else if (region.Contains("NTSC-U") && region.Contains("PAL")) region.Clear(); // unknown: default to America
-		else if (region.Contains("NTSC-U")) region.Set("NTSC-U");
-		else if (region.Contains("PAL")) region.Set("PAL");
+		String region = scope .();
+		NormalizeRegion(ps1.mDisc.Region, region);
 		String biosFile = scope .();
-		if (!FindBios(path, region, biosFile))
+		if (!FindBios(mBiosPath, path, region, biosFile))
 		{
 			delete ps1;
-			error.Append("PlayStation BIOS (scph5500/5501/5502.bin etc.) not found: put it next to the disc, the executable, in D:/fyguo/Roms or pass --bios");
+			error.Append("PlayStation BIOS (scph5500/5501/5502.bin etc.) not found: put it next to the disc, the executable (or its bios folder), in C:/fyguo/Roms or D:/fyguo/Roms, or pass --bios");
 			return false;
 		}
 		var bios = scope List<uint8>();
@@ -187,9 +222,13 @@ class Ps1Game : IGame
 		String lower = scope String();
 		Path.GetFileName(biosFile, lower);
 		lower.ToLower();
+		lower.Replace("-", ""); // "SCPH-5502.bin" and "scph_5502.bin" name the same model
+		lower.Replace("_", "");
 		ps1.mNtscJ = lower.StartsWith("scph1000") || lower.StartsWith("scph3000") || lower.StartsWith("scph3500") || lower.StartsWith("scph5500");
 		ps1.mPal = lower.StartsWith("scph1002") || lower.StartsWith("scph5502") || lower.StartsWith("scph7002") || lower.StartsWith("scph7502") || lower.StartsWith("scph9002");
 
+		// write the running game's card first: when the same disc is reopened the new instance must see its saves
+		SaveCard();
 		String card = scope .();
 		Path.ChangeExtension(path, ".mcd", card);
 		if (let mc = ps1.mPeripheral.mMemoryCard[0] as MemoryCard) mc.Load(card);

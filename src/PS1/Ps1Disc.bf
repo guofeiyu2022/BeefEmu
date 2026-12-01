@@ -428,10 +428,12 @@ class Disc : MemDevice
 	{
 		double a = mLbaCurrent, b = mLbaRequest;
 		double d = a > b ? a - b : b - a;
-		double r = Math.Abs(Math.Sqrt(b + 150.0) - Math.Sqrt(a + 150.0));
+		// SetLoc 90:00:00..99:59:74 gives LBAs below -150: ares takes sqrt of a negative number (NaN), and casting
+		// NaN to an integer raises FE_INVALID on the host. Clamp to the start of the lead-in pregap instead.
+		double r = Math.Abs(Math.Sqrt(Math.Max(b + 150.0, 0.0)) - Math.Sqrt(Math.Max(a + 150.0, 0.0)));
 		double t = 3.0 + r * 0.20 + Math.Sqrt(r) * 2.5 + d / 60000.0;
 		t *= 0.5;
-		if (t < 1.0) t = 1.0;
+		if (!(t >= 1.0)) t = 1.0;
 		if (t > 150.0) t = 150.0;
 		return (uint32)t << (int32)mSpeed;
 	}
@@ -629,7 +631,9 @@ class Disc : MemDevice
 			CdTrack* t;
 			if (mImage.session.Track(mSecTrack, out t)) isData = t.IsData;
 		}
-		if (mSsrReading && mSsrPlaying && !isData)
+		// ares reads sector.data[offset++] unchecked; when no new sector arrives in time (seeking, seek retries, a
+		// speed change mid-sector) offset runs past the 2352 audio bytes. Play silence instead of reading past the end.
+		if (mSsrReading && mSsrPlaying && !isData && mSecOffset <= 2352 - 4)
 		{
 			left |= (int32)mSecData[mSecOffset++];
 			left |= (int32)mSecData[mSecOffset++] << 8;
@@ -768,7 +772,7 @@ class Disc : MemDevice
 			}
 		}
 
-		if (mModeReport && mSsrPlaying)
+		if (mModeReport && mSsrPlaying && mImage != null) // Play is accepted without a disc
 		{
 			mCtrReport -= (int32)clocks;
 			if (mCtrReport <= 0)

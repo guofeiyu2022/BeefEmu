@@ -23,11 +23,14 @@ static class SamplingProfiler
 	static void* sTarget;
 	static volatile bool sRun;
 	static System.Threading.Thread sThread;
-	static uint64[] sSamples = new uint64[2000000];
+	static uint64[] sSamples; // allocated only while profiling (16 MB)
 	static int sCount;
 
 	public static void Start()
 	{
+		delete sSamples;
+		sSamples = new uint64[2000000];
+		sCount = 0;
 		timeBeginPeriod(1);
 		sTarget = OpenThread(0x1fffff, 0, GetCurrentThreadId());
 		sRun = true;
@@ -115,5 +118,7 @@ static class SamplingProfiler
 		Console.WriteLine("by line:");
 		for (int i < Math.Min(40, lines.Count))
 			Console.WriteLine($"  {(double)lines[i].count * 100.0 / sCount,5:F1} %  {lines[i].name}");
+
+		DeleteAndNullify!(sSamples);
 	}
 }
