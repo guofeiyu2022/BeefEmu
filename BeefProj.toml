@@ -5,6 +5,10 @@ Name = "BeefEmu"
 TargetType = "BeefGUIApplication"
 StartupObject = "BeefEmu.Program"
 
+[Dependencies]
+corlib = "*"
+libsdl-beef = {Git = "https://github.com/guofeiyu2022/libsdl-beef"}
+
 [Platform.Windows]
 IconFile = "$(ProjectDir)/tools/BeefEmu.ico"
 
